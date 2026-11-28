@@ -4,189 +4,32 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import useRevealOnScroll from "../../hooks/useRevealOnScroll";
 
+import { categories, fallbackReels } from "./reelsData";
+
+import type { Reel, ReelCategory } from "./reelsData";
+
 import "./Reels.css";
 
-type ReelCategory =
-  | "cosmetics"
-  | "accessories-outfits"
-  | "procedures"
-  | "unboxing"
-  | "food-drinks"
-  | "restaurants-hotels"
-  | "other";
-
-interface Reel {
-  id: number;
-  title: string;
-  client?: string;
-  category: ReelCategory;
-  video: string;
-  poster?: string;
-  featured?: boolean;
-}
-
-const categories: {
-  value: ReelCategory;
-  label: string;
-}[] = [
-  {
-    value: "cosmetics",
-    label: "Cosmetics",
-  },
-  {
-    value: "accessories-outfits",
-    label: "Accessories & Outfits",
-  },
-  {
-    value: "procedures",
-    label: "Procedures",
-  },
-  {
-    value: "unboxing",
-    label: "Unboxing",
-  },
-  {
-    value: "food-drinks",
-    label: "Food & Drinks",
-  },
-  {
-    value: "restaurants-hotels",
-    label: "Restaurants & Hotels",
-  },
-  {
-    value: "other",
-    label: "Other",
-  },
-];
-
-const reels: Reel[] = [
-  {
-    id: 1,
-    title: "Beauty Story",
-    client: "Beauty Brand",
-    category: "cosmetics",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 2,
-    title: "Daily Look",
-    client: "Fashion",
-    category: "accessories-outfits",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 3,
-    title: "Beauty Procedure",
-    client: "Studio",
-    category: "procedures",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 4,
-    title: "Unboxing",
-    client: "Brand Content",
-    category: "unboxing",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 5,
-    title: "Food Story",
-    client: "Food & Drinks",
-    category: "food-drinks",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 6,
-    title: "Restaurant Experience",
-    client: "Hospitality",
-    category: "restaurants-hotels",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 7,
-    title: "Social Story",
-    client: "Creative Content",
-    category: "other",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 8,
-    title: "Skincare",
-    client: "Beauty Brand",
-    category: "cosmetics",
-    featured: true,
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 9,
-    title: "Summer Outfit",
-    client: "Fashion",
-    category: "accessories-outfits",
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 10,
-    title: "Product Reveal",
-    client: "Brand Content",
-    category: "unboxing",
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 11,
-    title: "Cocktail Story",
-    client: "Food & Drinks",
-    category: "food-drinks",
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-  {
-    id: 12,
-    title: "Hotel Experience",
-    client: "Hospitality",
-    category: "restaurants-hotels",
-    video:
-      "https://res.cloudinary.com/mxjelcos/video/upload/v1786885539/yulia.mp4",
-  },
-];
-
-const categoryCounts = categories.reduce(
-  (counts, category) => {
-    counts[category.value] = reels.filter(
-      (reel) => reel.category === category.value,
-    ).length;
-
-    return counts;
-  },
-  {} as Record<ReelCategory, number>,
-);
+const PAGE_SIZE = 8;
 
 const Reels = () => {
+  const [reels, setReels] = useState<Reel[]>(fallbackReels);
+
   const [activeCategory, setActiveCategory] = useState<ReelCategory | null>(
     null,
   );
 
-  const [playingVideo, setPlayingVideo] = useState<number | null>(null);
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
 
-  const [manuallyPaused, setManuallyPaused] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const videoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
+
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+
+  const activeVideoRef = useRef<string | null>(null);
+
+  const manuallyPausedRef = useRef<string | null>(null);
 
   const shouldReduceMotion = useReducedMotion();
 
@@ -195,29 +38,85 @@ const Reels = () => {
     threshold: 0.1,
   });
 
-  const visibleReels = useMemo(() => {
-    if (!activeCategory) {
-      return reels.filter((reel) => reel.featured);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCatalog = async () => {
+      try {
+        const response = await fetch("/api/reels", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Catalog unavailable");
+        }
+
+        const data = (await response.json()) as {
+          reels: Reel[];
+        };
+
+        if (!Array.isArray(data.reels)) {
+          throw new Error("Invalid catalog");
+        }
+
+        if (!controller.signal.aborted) {
+          setReels(data.reels);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setCatalogUnavailable(true);
+        }
+      }
+    };
+
+    void loadCatalog();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const categoryCounts = useMemo(() => {
+    const counts = Object.fromEntries(
+      categories.map(({ value }) => [value, 0]),
+    ) as Record<ReelCategory, number>;
+
+    reels.forEach((reel) => {
+      counts[reel.category] += 1;
+    });
+
+    return counts;
+  }, [reels]);
+
+  const filteredReels = useMemo(() => {
+    if (activeCategory) {
+      return reels.filter((reel) => reel.category === activeCategory);
     }
 
-    return reels.filter((reel) => reel.category === activeCategory);
-  }, [activeCategory]);
+    const featured = reels.filter((reel) => reel.featured);
+
+    return featured.length ? featured : reels;
+  }, [reels, activeCategory]);
+
+  const visibleReels = useMemo(
+    () => filteredReels.slice(0, visibleCount),
+    [filteredReels, visibleCount],
+  );
 
   const activeCategoryLabel = activeCategory
-    ? categories.find((category) => category.value === activeCategory)?.label
+    ? categories.find(({ value }) => value === activeCategory)?.label
     : "Featured work";
 
   const stopAllVideos = () => {
-    Object.values(videoRefs.current).forEach((video) => {
-      if (!video) {
-        return;
-      }
+    activeVideoRef.current = null;
 
-      video.pause();
+    manuallyPausedRef.current = null;
+
+    Object.values(videoRefs.current).forEach((video) => {
+      video?.pause();
     });
 
     setPlayingVideo(null);
-    setManuallyPaused(null);
   };
 
   useEffect(() => {
@@ -228,12 +127,13 @@ const Reels = () => {
         return;
       }
 
+      activeVideoRef.current = null;
+
       Object.values(currentVideoRefs).forEach((video) => {
         video?.pause();
       });
 
       setPlayingVideo(null);
-      setManuallyPaused(null);
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -247,76 +147,85 @@ const Reels = () => {
     };
   }, []);
 
-  const handleCategoryChange = (category: ReelCategory) => {
-    stopAllVideos();
-
-    if (activeCategory === category) {
-      setActiveCategory(null);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
       return;
     }
 
-    setActiveCategory(category);
-  };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting && entry.target instanceof HTMLVideoElement) {
+          entry.target.pause();
+        }
+      });
+    });
 
-  const playVideo = (video: HTMLVideoElement, id: number) => {
-    if (manuallyPaused === id || shouldReduceMotion || document.hidden) {
-      return;
-    }
-
-    Object.entries(videoRefs.current).forEach(([videoId, currentVideo]) => {
-      if (currentVideo && Number(videoId) !== id) {
-        currentVideo.pause();
+    Object.values(videoRefs.current).forEach((video) => {
+      if (video) {
+        observer.observe(video);
       }
     });
 
-    video
+    return () => {
+      observer.disconnect();
+    };
+  }, [visibleReels]);
+
+  const playVideo = (video: HTMLVideoElement, reel: Reel) => {
+    if (document.hidden) {
+      return;
+    }
+
+    activeVideoRef.current = reel.id;
+
+    Object.entries(videoRefs.current).forEach(([id, other]) => {
+      if (id !== reel.id) {
+        other?.pause();
+      }
+    });
+
+    if (!video.hasAttribute("src")) {
+      video.src = reel.video;
+    }
+
+    void video
       .play()
       .then(() => {
-        setPlayingVideo(id);
+        if (activeVideoRef.current !== reel.id) {
+          video.pause();
+        }
       })
       .catch(() => {
-        setPlayingVideo(null);
-      });
-  };
+        if (activeVideoRef.current === reel.id) {
+          activeVideoRef.current = null;
 
-  const pauseVideoOnLeave = (video: HTMLVideoElement, id: number) => {
-    if (manuallyPaused === id) {
-      return;
-    }
-
-    video.pause();
-
-    if (playingVideo === id) {
-      setPlayingVideo(null);
-    }
-  };
-
-  const toggleVideo = (video: HTMLVideoElement, id: number) => {
-    if (video.paused) {
-      Object.entries(videoRefs.current).forEach(([videoId, currentVideo]) => {
-        if (currentVideo && Number(videoId) !== id) {
-          currentVideo.pause();
+          setPlayingVideo(null);
         }
       });
+  };
 
-      setManuallyPaused(null);
+  const toggleVideo = (video: HTMLVideoElement, reel: Reel) => {
+    if (video.paused) {
+      manuallyPausedRef.current = null;
 
-      video
-        .play()
-        .then(() => {
-          setPlayingVideo(id);
-        })
-        .catch(() => {
-          setPlayingVideo(null);
-        });
+      playVideo(video, reel);
 
       return;
     }
 
-    video.pause();
+    manuallyPausedRef.current = reel.id;
 
-    setPlayingVideo(null);
-    setManuallyPaused(id);
+    activeVideoRef.current = null;
+
+    video.pause();
+  };
+
+  const handleCategoryChange = (category: ReelCategory | null) => {
+    stopAllVideos();
+
+    setVisibleCount(PAGE_SIZE);
+
+    setActiveCategory((previous) => (previous === category ? null : category));
   };
 
   return (
@@ -383,10 +292,7 @@ const Reels = () => {
           <button
             type="button"
             aria-controls="reels-grid"
-            onClick={() => {
-              stopAllVideos();
-              setActiveCategory(null);
-            }}
+            onClick={() => handleCategoryChange(null)}
           >
             Back to featured
           </button>
@@ -398,18 +304,14 @@ const Reels = () => {
         layout={!shouldReduceMotion}
         className="reels__grid"
         role="list"
-        aria-label={`${activeCategoryLabel}, ${visibleReels.length} ${
-          visibleReels.length === 1 ? "project" : "projects"
-        }`}
+        aria-label={`${activeCategoryLabel}, ${visibleReels.length} projects`}
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {visibleReels.map((reel, index) => {
             const isPlaying = playingVideo === reel.id;
 
-            const isManuallyPaused = manuallyPaused === reel.id;
-
             const categoryLabel = categories.find(
-              (category) => category.value === reel.category,
+              ({ value }) => value === reel.category,
             )?.label;
 
             const titleId = `reel-title-${reel.id}`;
@@ -418,8 +320,8 @@ const Reels = () => {
 
             return (
               <motion.article
-                layout={!shouldReduceMotion}
                 key={reel.id}
+                layout={!shouldReduceMotion}
                 className={`reel-card ${isPlaying ? "reel-card--playing" : ""}`}
                 role="listitem"
                 aria-labelledby={titleId}
@@ -451,7 +353,9 @@ const Reels = () => {
                 }
                 transition={{
                   duration: shouldReduceMotion ? 0 : 0.4,
+
                   delay: shouldReduceMotion ? 0 : Math.min(index * 0.03, 0.15),
+
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
@@ -461,46 +365,67 @@ const Reels = () => {
                       videoRefs.current[reel.id] = element;
                     }}
                     className="reel-card__video"
-                    src={reel.video}
                     poster={reel.poster}
                     muted
                     playsInline
                     loop
                     preload="none"
                     aria-label={`${reel.title} video`}
-                    onMouseEnter={(event) =>
-                      playVideo(event.currentTarget, reel.id)
-                    }
-                    onMouseLeave={(event) =>
-                      pauseVideoOnLeave(event.currentTarget, reel.id)
-                    }
-                    onClick={(event) =>
-                      toggleVideo(event.currentTarget, reel.id)
-                    }
+                    onPlay={() => {
+                      setPlayingVideo(reel.id);
+                    }}
+                    onPause={() => {
+                      if (activeVideoRef.current === reel.id) {
+                        activeVideoRef.current = null;
+                      }
+
+                      setPlayingVideo((previous) =>
+                        previous === reel.id ? null : previous,
+                      );
+                    }}
+                    onMouseEnter={(event) => {
+                      if (
+                        !shouldReduceMotion &&
+                        manuallyPausedRef.current !== reel.id &&
+                        window.matchMedia("(hover: hover) and (pointer: fine)")
+                          .matches
+                      ) {
+                        playVideo(event.currentTarget, reel);
+                      }
+                    }}
+                    onMouseLeave={(event) => {
+                      if (
+                        window.matchMedia("(hover: hover) and (pointer: fine)")
+                          .matches
+                      ) {
+                        if (activeVideoRef.current === reel.id) {
+                          activeVideoRef.current = null;
+                        }
+
+                        event.currentTarget.pause();
+                      }
+                    }}
+                    onClick={(event) => toggleVideo(event.currentTarget, reel)}
                   />
 
                   <button
                     className={`reel-card__control ${
-                      isPlaying && !isManuallyPaused
-                        ? "reel-card__control--hidden"
-                        : ""
+                      isPlaying ? "reel-card__control--hidden" : ""
                     }`}
                     type="button"
-                    aria-label={
-                      isPlaying
-                        ? `Pause ${reel.title} video`
-                        : `Play ${reel.title} video`
-                    }
+                    aria-label={`${
+                      isPlaying ? "Pause" : "Play"
+                    } ${reel.title} video`}
                     aria-pressed={isPlaying}
                     onClick={() => {
                       const video = videoRefs.current[reel.id];
 
                       if (video) {
-                        toggleVideo(video, reel.id);
+                        toggleVideo(video, reel);
                       }
                     }}
                   >
-                    {isManuallyPaused ? (
+                    {isPlaying ? (
                       <span className="reel-card__pause" aria-hidden="true">
                         <span />
                         <span />
@@ -532,9 +457,25 @@ const Reels = () => {
         </AnimatePresence>
       </motion.div>
 
+      {filteredReels.length > visibleCount && (
+        <div className="reels__current">
+          <button
+            type="button"
+            aria-controls="reels-grid"
+            onClick={() => {
+              setVisibleCount((count) => count + PAGE_SIZE);
+            }}
+          >
+            Load more
+          </button>
+        </div>
+      )}
+
       {visibleReels.length === 0 && (
         <p className="reels__empty" role="status">
-          More work coming soon.
+          {catalogUnavailable
+            ? "More work is temporarily unavailable."
+            : "More work coming soon."}
         </p>
       )}
     </section>
