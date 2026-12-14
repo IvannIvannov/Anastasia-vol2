@@ -1,5 +1,3 @@
-import useRevealOnScroll from "../../hooks/useRevealOnScroll";
-
 import "./MoreAbout.css";
 
 interface MoreAboutProps {
@@ -7,24 +5,19 @@ interface MoreAboutProps {
 }
 
 const MoreAbout = ({ onClose }: MoreAboutProps) => {
-  useRevealOnScroll({
-    selector: ".more-about .fade-up",
-    threshold: 0.12,
-  });
-
   return (
     <section
       id="more-about"
       className="more-about"
       aria-labelledby="more-about-title"
     >
-      <div className="more-about__header fade-up">
+      <div className="more-about__header">
         <p className="more-about__label">More about me</p>
       </div>
 
       <div className="more-about__layout">
         <div className="more-about__left">
-          <h2 id="more-about-title" className="more-about__title fade-up">
+          <h2 id="more-about-title" className="more-about__title">
             I care about the idea
             <br />
             behind the visual.
@@ -32,7 +25,7 @@ const MoreAbout = ({ onClose }: MoreAboutProps) => {
         </div>
 
         <div className="more-about__details">
-          <div className="more-about__description fade-up">
+          <div className="more-about__description">
             <p>
               For me, good content is not only about how it looks. It should
               have a clear idea, a purpose and a feeling behind it.
@@ -46,7 +39,7 @@ const MoreAbout = ({ onClose }: MoreAboutProps) => {
           </div>
 
           <div
-            className="more-about__info fade-up"
+            className="more-about__info"
             aria-label="Professional information"
           >
             <div className="more-about__info-item">
@@ -70,12 +63,12 @@ const MoreAbout = ({ onClose }: MoreAboutProps) => {
         </div>
       </div>
 
-      <div className="more-about__close fade-up">
+      <div className="more-about__close">
         <button
           type="button"
           className="more-about__close-button"
           onClick={onClose}
-          aria-label="Close more about section and return to About"
+          aria-label="Close more about section"
         >
           <span>Back to about</span>
 

@@ -88,15 +88,7 @@ const About = () => {
         </div>
       </section>
 
-      <AnimatePresence
-        initial={false}
-        onExitComplete={() => {
-          document.getElementById("services")?.scrollIntoView({
-            behavior: shouldReduceMotion ? "auto" : "smooth",
-            block: "start",
-          });
-        }}
-      >
+      <AnimatePresence initial={false}>
         {showMore && (
           <motion.div
             id="more-about-section"
@@ -112,7 +104,7 @@ const About = () => {
             }}
             transition={{
               height: {
-                duration: shouldReduceMotion ? 0 : 0.75,
+                duration: shouldReduceMotion ? 0 : 0.45,
                 ease: [0.22, 1, 0.36, 1],
               },
             }}

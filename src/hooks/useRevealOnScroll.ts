@@ -16,7 +16,11 @@ const useRevealOnScroll = ({
       return;
     }
 
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       elements.forEach((element) => {
         element.classList.add("show");
       });
@@ -27,7 +31,13 @@ const useRevealOnScroll = ({
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          entry.target.classList.toggle("show", entry.isIntersecting);
+          if (!entry.isIntersecting) {
+            return;
+          }
+
+          entry.target.classList.add("show");
+
+          observer.unobserve(entry.target);
         });
       },
       {
@@ -36,7 +46,9 @@ const useRevealOnScroll = ({
     );
 
     elements.forEach((element) => {
-      observer.observe(element);
+      if (!element.classList.contains("show")) {
+        observer.observe(element);
+      }
     });
 
     return () => {
