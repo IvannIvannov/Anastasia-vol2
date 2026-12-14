@@ -1,7 +1,3 @@
-import photoOne from "../../assets/anastasia.png";
-import photoTwo from "../../assets/anastasia.png";
-import photoThree from "../../assets/anastasia.png";
-
 import useRevealOnScroll from "../../hooks/useRevealOnScroll";
 
 import "./MoreAbout.css";
@@ -33,29 +29,6 @@ const MoreAbout = ({ onClose }: MoreAboutProps) => {
             <br />
             behind the visual.
           </h2>
-
-          <div
-            className="more-about__gallery fade-up"
-            aria-label="Photos of Anastasia Paskaleva"
-          >
-            <div className="more-about__photo more-about__photo--large">
-              <img src={photoOne} alt="Anastasia Paskaleva" loading="lazy" />
-            </div>
-
-            <div className="more-about__gallery-side">
-              <div className="more-about__photo more-about__photo--small-top">
-                <img src={photoTwo} alt="Anastasia Paskaleva" loading="lazy" />
-              </div>
-
-              <div className="more-about__photo more-about__photo--small-bottom">
-                <img
-                  src={photoThree}
-                  alt="Anastasia Paskaleva"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="more-about__details">

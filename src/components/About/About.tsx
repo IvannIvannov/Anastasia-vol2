@@ -1,13 +1,18 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-import aboutImage from "../../assets/anastasia.png";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import MoreAbout from "../MoreAbout/MoreAbout";
 
 import useRevealOnScroll from "../../hooks/useRevealOnScroll";
 
 import "./About.css";
+
+const aboutImage =
+  "https://res.cloudinary.com/dznyfk4z6/image/upload/f_auto,q_auto,c_limit,w_1200/v1797239251/IMG_2705_r5sdpa.jpg";
+
+const aboutImageMobile =
+  "https://res.cloudinary.com/dznyfk4z6/image/upload/f_auto,q_auto,c_limit,w_640/v1797239251/IMG_2705_r5sdpa.jpg";
 
 const About = () => {
   const [showMore, setShowMore] = useState(false);
@@ -34,9 +39,15 @@ const About = () => {
           <div className="about__image-wrapper fade-up">
             <img
               src={aboutImage}
+              srcSet={`
+                ${aboutImageMobile} 640w,
+                ${aboutImage} 1200w
+              `}
+              sizes="(max-width: 768px) 100vw, 50vw"
               alt="Portrait of Anastasia Paskaleva"
               className="about__image"
               loading="lazy"
+              decoding="async"
             />
           </div>
 
