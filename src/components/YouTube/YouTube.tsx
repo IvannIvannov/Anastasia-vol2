@@ -19,6 +19,30 @@ const channels = [
     image: "/youtube/yuliaR.png",
     link: "https://www.youtube.com/@YuliaSalakina",
   },
+  {
+    name: "Dobrinka Alhuseyn",
+    role: "YouTube Channel",
+    description:
+      "Long-form content exploring personal development, financial literacy and entrepreneurship.",
+    image: "/youtube/dobrinka.webp",
+    link: "https://www.youtube.com/@DobrinkaAlhuseynn",
+  },
+  {
+    name: "Victoria Kapitonova",
+    role: "YouTube Channel",
+    description:
+      "Lifestyle, beauty and fashion content, alongside personal stories and everyday experiences.",
+    image: "/youtube/victoria.webp",
+    link: "https://www.youtube.com/@VictoriaKapitonova",
+  },
+  {
+    name: "Teodora Ruseva",
+    role: "YouTube Channel",
+    description:
+      "Long-form conversations and educational content exploring business, personal branding and personal development.",
+    image: "/youtube/teodora.webp",
+    link: "https://www.youtube.com/@teodora_ruseva",
+  },
 ];
 
 const YouTube = () => {

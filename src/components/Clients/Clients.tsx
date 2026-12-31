@@ -10,7 +10,7 @@ const clients = [
   "Eucerin",
   "CCC",
   "Nine West",
-  "AreL Clothing",
+  "AREO",
 ];
 
 const Clients = () => {

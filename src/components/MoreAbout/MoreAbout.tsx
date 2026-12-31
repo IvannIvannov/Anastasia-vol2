@@ -17,10 +17,8 @@ const MoreAbout = ({ onClose }: MoreAboutProps) => {
 
       <div className="more-about__layout">
         <div className="more-about__left">
-          <h2 id="more-about-title" className="more-about__title">
-            I care about the idea
-            <br />
-            behind the visual.
+          <h2 id="more-about-title" className="more-about__title text-balance">
+            I care about the idea behind the visual.
           </h2>
         </div>
 

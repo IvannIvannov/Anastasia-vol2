@@ -1,13 +1,251 @@
 @import "tailwindcss";
 
+/* TYPOGRAPHY */
+
+:root {
+    --font-heading: "Montserrat", sans-serif;
+    --font-body: "Poiret One", sans-serif;
+}
+
+/* BASE */
+
 html {
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
 }
 
 #root {
-  width: 100%;
+    width: 100%;
+}
+
+/* MAIN HEADINGS */
+
+#root :is(h1, h2) {
+    font-family: var(--font-heading);
+    font-weight: 300;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    overflow-wrap: break-word;
+}
+
+/* SECONDARY HEADINGS */
+
+#root :is(h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    overflow-wrap: break-word;
+}
+
+/* HERO TITLE */
+
+#root .hero__title {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+}
+
+#root .hero__title span {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+/* LONG-FORM TEXT */
+
+#root :is(.hero__description,
+    .about__text p,
+    .more-about__description p,
+    .services__subtitle,
+    .clients__description,
+    .reels__subtitle,
+    .youtube__description,
+    .youtube-card__description,
+    .contact__subtitle,
+    .not-found__text) {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.2vw, 1.25rem);
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.015em;
+    opacity: 0.9;
+}
+
+/* SECONDARY DESCRIPTIONS */
+
+#root :is(.service__description p,
+    .more-about__info-item p,
+    .reels__empty) {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.1vw, 1.15rem);
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.015em;
+    opacity: 0.9;
+}
+
+/* CLIENT BRAND NAMES */
+
+#root .clients__group {
+    min-width: 100vw;
+    justify-content: space-around;
+}
+
+#root .clients__marquee-item {
+    font-family: var(--font-body);
+    font-size: clamp(1.25rem, 1.5vw, 1.55rem);
+    font-weight: 700;
+    font-synthesis: weight;
+
+    -webkit-text-stroke: 0.25px currentColor;
+
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+
+    padding: 1.15rem 0;
+}
+
+/* CLIENT SEPARATORS */
+
+#root .clients__dot {
+    display: inline-block;
+
+    width: 6px;
+    height: 6px;
+
+    flex: 0 0 6px;
+
+    margin: 0 clamp(1.25rem, 2.4vw, 2.5rem);
+
+    border-radius: 50%;
+    background-color: #181714;
+
+    font-size: 0;
+    opacity: 1;
+
+    -webkit-text-stroke: 0;
+}
+
+/* YOUTUBE CHANNEL NAMES */
+
+#root .youtube-card__content {
+    min-width: 0;
+}
+
+#root .youtube-card__content h3 {
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+}
+
+/* NAVIGATION AND BUTTONS */
+
+#root :is(.navbar__brand,
+    .navbar__link,
+    .navbar__mobile-links a,
+    .footer__nav a,
+    .footer__back-top,
+    .about__link,
+    .more-about__close-button,
+    .reels__filter,
+    .youtube-card__button,
+    .contact-form__submit,
+    .not-found__button) {
+    font-family: var(--font-heading);
+    font-weight: 500;
+}
+
+/* FORM ELEMENTS */
+
+#root :is(input, textarea, select, button) {
+    font-family: var(--font-heading);
+}
+
+/* FOOTER BRAND */
+
+#root .footer__brand {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-style: normal;
+
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+
+    max-width: 100%;
+}
+
+/* MOBILE TYPOGRAPHY */
+
+@media (max-width: 768px) {
+
+    #root :is(h1, h2) {
+        letter-spacing: -0.04em;
+        line-height: 1.07;
+    }
+
+    #root .hero__title {
+        font-weight: 500;
+        line-height: 0.98;
+        letter-spacing: -0.05em;
+    }
+
+    #root :is(.hero__description,
+        .about__text p,
+        .more-about__description p,
+        .services__subtitle,
+        .clients__description,
+        .reels__subtitle,
+        .youtube__description,
+        .youtube-card__description,
+        .contact__subtitle,
+        .not-found__text) {
+        font-size: 1.05rem;
+        line-height: 1.65;
+    }
+
+    #root :is(.service__description p,
+        .more-about__info-item p) {
+        font-size: 1rem;
+    }
+
+    #root .clients__marquee-item {
+        font-size: 1.25rem;
+        padding: 1rem 0;
+    }
+
+    #root .clients__dot {
+        width: 5px;
+        height: 5px;
+        flex-basis: 5px;
+
+        margin: 0 1.25rem;
+    }
+
+    #root .youtube-card__content h3 {
+        line-height: 1.08;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 480px) {
+
+    #root .footer__brand {
+        font-size: clamp(2.15rem, 10vw, 3.8rem);
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
 }
