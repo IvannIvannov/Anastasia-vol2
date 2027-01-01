@@ -32,7 +32,7 @@ const channels = [
     role: "YouTube Channel",
     description:
       "Lifestyle, beauty and fashion content, alongside personal stories and everyday experiences.",
-    image: "/youtube/victoria.webp",
+    image: "/youtube/victoria.png",
     link: "https://www.youtube.com/@VictoriaKapitonova",
   },
   {
